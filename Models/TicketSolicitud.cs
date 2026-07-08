@@ -16,10 +16,10 @@ public class TicketSolicitud
 
     public TicketsStatus Status { get; set; } = TicketsStatus.Recibido;
 
-    // Relación con Cliente
-    public int ClienteId { get; set; }
+    // Relación con Usuario (cliente)
+    public string UsuarioId { get; set; } = string.Empty;
     
-    public Cliente Cliente { get; set; } = null!;
+    public Usuario Usuario { get; set; } = null!;
 
     // Relación con TicketServicio
     public TicketServicio TicketServicio { get; set; } = null!;

@@ -15,9 +15,9 @@ public class TicketServicio
 
     public TicketSolicitud TicketSolicitud { get; set; } = null!;
 
-    // Relación con Técnico
-    public int TecnicoId { get; set; }
-    public Tecnico Tecnico { get; set; } = null!;
+    // Relación con Usuario (técnico)
+    public string TecnicoId { get; set; } = string.Empty;
+    public Usuario Tecnico { get; set; } = null!;
 
     // Relación con TicketServicioDetalle
     public List<TicketServicioDetalle> Detalles { get; set; } = new();

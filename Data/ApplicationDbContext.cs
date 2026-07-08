@@ -1,18 +1,17 @@
 using Microsoft.EntityFrameworkCore;
 using CampLabSoporte.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
 namespace CampLabSoporte.Data;
 
-public class ApplicationDbContext : DbContext
+public class ApplicationDbContext : IdentityDbContext<Usuario>
 {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
     {}
 
     // Tablas
-    public DbSet<Cliente> Clientes { get; set; }
     public DbSet<TicketSolicitud> TicketSolicitudes { get; set; }
     public DbSet<Progreso> Progresos { get; set; }
-    public DbSet<Tecnico> Tecnicos { get; set; }
     public DbSet<TicketServicio> TicketServicios { get; set; }
     public DbSet<Servicio> Servicios { get; set; }
     public DbSet<TicketServicioDetalle> TicketServicioDetalles { get; set; }
@@ -37,6 +36,16 @@ public class ApplicationDbContext : DbContext
             .WithMany(serv => serv.ServicioDetalles)
             .HasForeignKey(tservd => tservd.ServicioId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<TicketSolicitud>()
+            .HasOne(ts => ts.Usuario)
+            .WithMany(u => u.Solicitudes)
+            .HasForeignKey(ts => ts.UsuarioId);
+
+        modelBuilder.Entity<TicketServicio>()
+            .HasOne(tserv => tserv.Tecnico)
+            .WithMany(tec => tec.ServiciosRealizados)
+            .HasForeignKey(tserv => tserv.TecnicoId);
 
         modelBuilder.Entity<TicketServicioDetalle>()
             .Property(tservd => tservd.Costo)
