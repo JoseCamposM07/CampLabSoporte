@@ -1,7 +1,48 @@
+using CampLabSoporte.Data;
+using CampLabSoporte.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+
+// Cadena de conexión de PostgreSQL desde las configuraciones
+var connectionString = builder.Configuration.GetConnectionString("CampLabConnection");
+
+// Añadir el DbContext a los servicios del builder, el cual requiere la cadena de conexión
+builder.Services.AddDbContext<ApplicationDbContext>(options => 
+    options.UseNpgsql(connectionString));
+
+// Configurar ASP.NET Core Identity
+builder.Services.AddIdentity<Usuario, IdentityRole>(options =>
+{
+    // Opciones para la contraseña
+    options.Password.RequireDigit = true;
+    options.Password.RequiredLength = 8;
+    options.Password.RequireNonAlphanumeric = false;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireLowercase = true;
+
+    // Configuración de bloqueo de cuentas
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+    options.Lockout.MaxFailedAccessAttempts = 5;
+
+    // Configuración de correo único para cada usuario
+    options.User.RequireUniqueEmail = true;
+})
+.AddEntityFrameworkStores<ApplicationDbContext>()
+.AddDefaultTokenProviders();
+
+// Configurar las cookies de sesión
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+    options.ExpireTimeSpan = TimeSpan.FromDays(3);
+    options.SlidingExpiration = true;
+});
 
 var app = builder.Build();
 
@@ -17,6 +58,7 @@ app.UseHttpsRedirection();
 
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
