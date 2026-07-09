@@ -45,12 +45,14 @@
                                         @servicio.CostoInicial.ToString("C")
                                     </td>
                                     <td>
-                                        <div class="btn-group btn-group-sm">
-                                            <a asp-page="" asp-route-id="@servicio.Id" class="btn btn-outline-primary">
-                                                Editar
+                                        <div class="btn-group btn-group-sm gap-2">
+                                            <a asp-page="" asp-route-id="@servicio.Id">
+                                                <button class="btn btn-outline-primary">
+                                                    Editar
+                                                </button>
                                             </a>
                                             <form method="post">
-                                                <button class="btn btn-outline-danger" type="submit">
+                                                <button class="btn btn-outline-danger type="submit">
                                                     Eliminar
                                                 </button>
                                             </form>

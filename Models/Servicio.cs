@@ -6,7 +6,7 @@ public class Servicio
 {
     public int Id { get; set; }
 
-    [Required, MaxLength(100)]
+    [Required(ErrorMessage = "El nombre del servicio es obligatorio"), MaxLength(100)]
     public string Nombre { get; set; } = string.Empty;
 
     [MaxLength(500)]
