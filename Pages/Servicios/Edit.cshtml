@@ -1,0 +1,50 @@
+@page
+@model EditModel
+@{
+    ViewData["Title"] = "Editar Servicio";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="card-title mb-0 text-dark">Datos del nuevo servicio</h5>
+                </div>
+
+                <div class="card-body p-4">
+                    <form method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3 small"></div>
+
+                        <input type="hidden" asp-for="Servicio.Id">
+
+                        <div class="mb-3">
+                            <label asp-for="Servicio.Nombre" class="form-label fw-semibold">Nombre</label>
+                            <input asp-for="Servicio.Nombre" class="form-control" placeholder="Ej. Formateo de S.O.">
+                            <span asp-validation-for="Servicio.Nombre" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Servicio.Descripcion" class="form-label fw-semibold">Descripción</label>
+                            <textarea asp-for="Servicio.Descripcion" class="form-control" rows="3" placeholder="Ej. Restauración de S.O. de fábrica a su versión inicial"></textarea>
+                            <span asp-validation-for="Servicio.Descripcion" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Servicio.CostoInicial" class="form-label fw-semibold">Costo Inicial</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" asp-for="Servicio.CostoInicial" class="form-control" step="0.01" min="0" max="1000" placeholder="0.00">
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 border-top pt-3">
+                            <a asp-page="Index" class="btn btn-outline-secondary px-4">Cancelar</a>
+                            <button type="submit" class="btn btn-success px-4">Guardar Cambios</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
