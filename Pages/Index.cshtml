@@ -9,39 +9,5 @@
     <p class="lead text-muted">Soporte Técnico Profesional e Inventarios</p>
     <hr class="my-4" />
 
-    @if (User.Identity?.IsAuthenticated == true)
-    {
-        <div class="card mx-auto shadow-sm" style="max-width: 500px;">
-            <div class="card-body">
-                <p class="card-text mb-1"><strong>Usuario:</strong> @Model.UsuarioActual?.Nombre @Model.UsuarioActual?.Apellido</p>
-                <p class="card-text"><strong>Email:</strong> @User.Identity.Name</p>
-
-                <div class="alert alert-info py-2 small">
-                    @if (User.IsInRole("Administrador") || User.IsInRole("Tecnico"))
-                    {
-                        <span>⚙️ Panel de Control Autorizado: <strong>Técnico / Administrador</strong></span>
-                    }
-                    else
-                    {
-                        <span>👤 Vista de Cuenta: <strong>Cliente de CampLab</strong></span>
-                    }
-                </div>
-
-                <!-- Botón de Cerrar Sesión mediante un Formulario POST seguro -->
-                <form method="post" asp-page-handler="Logout">
-                    <button type="submit" class="btn btn-danger w-100 mt-2">Cerrar Sesión</button>
-                </form>
-            </div>
-        </div>
-    }
-    else
-    {
-        <div class="mt-4">
-            <p class="fs-5 text-secondary mb-4">Para consultar el progreso de tus equipos o gestionar servicios de mantenimiento, por favor ingresa al sistema.</p>
-            <div class="d-grid gap-3 d-md-block">
-                <a asp-page="/Account/Login" class="btn btn-primary btn-lg px-4 me-md-2">Iniciar Sesión</a>
-                <a asp-page="/Account/Register" class="btn btn-outline-success btn-lg px-4">Registrarse como Cliente</a>
-            </div>
-        </div>
-    }
+    
 </div>
