@@ -1,0 +1,88 @@
+@page
+@model IndexModel
+@using CampLabSoporte.Models
+@{
+    ViewData["Title"] = User.IsInRole("Técnico") ? "Solicitudes de Servicio" : "Mis Solicitudes";
+}
+
+@functions {
+    string BadgeClass(TicketsStatus status) => status switch
+    {
+        TicketsStatus.Recibido => "bg-secondary",
+        TicketsStatus.EnDiagnostico => "bg-info",
+        TicketsStatus.EnReparacion => "bg-warning text-dark",
+        TicketsStatus.ListoParaEntrega => "bg-primary",
+        TicketsStatus.Entregado => "bg-success",
+        _ => "bg-secondary"
+    };
+}
+
+<div class="container mt-4">
+    <div class="d-flex mb-3 gap-2">
+        <h2 class="text-dark mb-1">@ViewData["Title"]</h2>
+
+        @if (User.IsInRole("Cliente"))
+        {
+            <a asp-page="Create" class="btn btn-success px-4">
+                Nueva Solicitud
+            </a>
+        }
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            @if (!Model.Tickets.Any())
+            {
+                <div class="text-center py-5">
+                    <p class="text-muted fs-5 mb-0">No hay solicitudes registradas</p>
+                    @if (User.IsInRole("Cliente"))
+                    {
+                        <a asp-page="Create" class="text-secondary">Crear nueva solicitud</a>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light text-uppercase fs-7 font-monospace">
+                            <tr>
+                                <th class="ps-4">Dispositivo</th>
+                                <th>Descripción</th>
+                                @if (User.IsInRole("Técnico"))
+                                {
+                                    <th>Cliente</th>
+                                }
+                                <th>Status</th>
+                                <th>Fecha</th>
+                                <th class="text-center pe-4">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ticket in Model.Tickets)
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-bold text-dark">@ticket.Dispositivo</td>
+                                    <td class="text-muted">@ticket.Descripcion</td>
+                                    @if (User.IsInRole("Técnico"))
+                                    {
+                                        <td>@ticket.Usuario.Nombre @ticket.Usuario.Apellido</td>
+                                    }
+                                    <td>
+                                        <span class="badge @BadgeClass(ticket.Status)">@ticket.Status</span>
+                                    </td>
+                                    <td class="text-secondary">@ticket.FechaSolicitud.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td class="text-center">
+                                        <a asp-page="Details" asp-route-id="@ticket.Id" class="btn btn-outline-info btn-sm">
+                                            Ver detalle
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

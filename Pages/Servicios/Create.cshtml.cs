@@ -6,6 +6,7 @@ using CampLabSoporte.Models;
 
 namespace CampLabSoporte.Pages.Servicios;
 
+[Authorize(Roles = "Administrador")]
 public class CreateModel : PageModel
 {
     private readonly ApplicationDbContext _dbContext;

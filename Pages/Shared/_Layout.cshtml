@@ -30,6 +30,14 @@
                             <li class="nav-item">
                                 <p>@UserManager.GetUserAsync(User).Result?.Nombre @UserManager.GetUserAsync(User).Result?.Apellido</p>
                             </li>
+                            @if (User.IsInRole("Cliente") || User.IsInRole("Técnico"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-area="" asp-page="/TicketSolicitudes/Index">
+                                        @(User.IsInRole("Técnico") ? "Solicitudes" : "Mis Solicitudes")
+                                    </a>
+                                </li>
+                            }
                             <li class="nav-item">
                                 <form method="post" asp-page="/Index" asp-page-handler="Logout">
                                     <button type="submit" class="btn btn-danger">
