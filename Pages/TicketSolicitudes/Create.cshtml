@@ -1,0 +1,44 @@
+@page
+@model CreateModel
+@{
+    ViewData["Title"] = "Nueva Solicitud";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="card-title mb-0 text-dark">Nueva Solicitud de Soporte</h5>
+                </div>
+
+                <div class="card-body p-4">
+                    <form method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3 small"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.Dispositivo" class="form-label fw-semibold"></label>
+                            <input asp-for="Input.Dispositivo" class="form-control" placeholder="Ej. Laptop HP Pavilion" />
+                            <span asp-validation-for="Input.Dispositivo" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.Descripcion" class="form-label fw-semibold"></label>
+                            <textarea asp-for="Input.Descripcion" class="form-control" rows="4" placeholder="Describe el problema que presenta el dispositivo"></textarea>
+                            <span asp-validation-for="Input.Descripcion" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 border-top pt-3">
+                            <a asp-page="Index" class="btn btn-outline-secondary px-4">Volver a Mis Solicitudes</a>
+                            <button type="submit" class="btn btn-success px-4">Enviar Solicitud</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

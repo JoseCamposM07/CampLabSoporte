@@ -1,0 +1,150 @@
+@page
+@model DetailsModel
+@using CampLabSoporte.Models
+@{
+    ViewData["Title"] = "Detalle de Solicitud";
+}
+
+@functions {
+    string BadgeClass(TicketsStatus status) => status switch
+    {
+        TicketsStatus.Recibido => "bg-secondary",
+        TicketsStatus.EnDiagnostico => "bg-info",
+        TicketsStatus.EnReparacion => "bg-warning text-dark",
+        TicketsStatus.ListoParaEntrega => "bg-primary",
+        TicketsStatus.Entregado => "bg-success",
+        _ => "bg-secondary"
+    };
+}
+
+@if (TempData["Exito"] is not null)
+{
+    <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+        @TempData["Exito"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] is not null)
+{
+    <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">Solicitud #@Model.Ticket.Id</h5>
+            <span class="badge @BadgeClass(Model.Ticket.Status) fs-6">@Model.Ticket.Status</span>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <strong>Dispositivo:</strong>
+                    <p class="text-muted mb-0">@Model.Ticket.Dispositivo</p>
+                </div>
+                @if (User.IsInRole("Técnico"))
+                {
+                    <div class="col-md-6 mb-3">
+                        <strong>Cliente:</strong>
+                        <p class="text-muted mb-0">@Model.Ticket.Usuario.Nombre @Model.Ticket.Usuario.Apellido</p>
+                    </div>
+                }
+                <div class="col-12 mb-3">
+                    <strong>Descripción del problema:</strong>
+                    <p class="text-muted mb-0">@Model.Ticket.Descripcion</p>
+                </div>
+                <div class="col-md-6">
+                    <strong>Fecha de solicitud:</strong>
+                    <p class="text-muted mb-0">@Model.Ticket.FechaSolicitud.ToString("dd/MM/yyyy HH:mm")</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="card-title mb-0">Historial de Progreso</h5>
+        </div>
+        <div class="card-body">
+            @if (!Model.Ticket.Progresos.Any())
+            {
+                <p class="text-muted text-center mb-0 py-3">No hay notas de progreso registradas</p>
+            }
+            else
+            {
+                <div class="list-group">
+                    @foreach (var progreso in Model.Ticket.Progresos)
+                    {
+                        <div class="list-group-item border-0 border-start border-3 border-info ps-3">
+                            <div class="d-flex justify-content-between">
+                                <small class="text-muted">@progreso.FechaActualización.ToString("dd/MM/yyyy HH:mm")</small>
+                            </div>
+                            <p class="mb-0 mt-1">@progreso.Descripcion</p>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (User.IsInRole("Técnico"))
+    {
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0">Agregar Nota de Progreso</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" asp-page-handler="AddProgreso">
+                    <input type="hidden" name="id" value="@Model.Ticket.Id" />
+                    <div class="mb-3">
+                        <textarea name="descripcion" class="form-control" rows="3" placeholder="Describe el avance o diagnóstico..." maxlength="500" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Agregar Nota</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0">Cambiar Status</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" asp-page-handler="ChangeStatus">
+                    <input type="hidden" name="id" value="@Model.Ticket.Id" />
+                    <div class="row align-items-end">
+                        <div class="col-md-8 mb-3 mb-md-0">
+                            <select name="nuevoStatus" class="form-select">
+                                @foreach (var status in Enum.GetValues<TicketsStatus>())
+                                {
+                                    if (status != Model.Ticket.Status)
+                                    {
+                                        <option value="@status">@status</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-warning w-100">Actualizar Status</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0">Terminar Ticket</h5>
+            </div>
+            <div class="card-body">
+                <a asp-page="" asp-route-id="@Model.Ticket.Id">
+                    <button class="btn btn-success p-2">Terminar</button>
+                </a>
+            </div>
+        </div>
+    }
+
+    <a asp-page="Index" class="btn btn-outline-secondary mb-4">← Volver a Solicitudes</a>
+</div>
