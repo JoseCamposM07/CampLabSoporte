@@ -40,7 +40,6 @@ public static class DbInitializer
             var status = await userManager.CreateAsync(usuario, "JcAdmin_07");
             if(status.Succeeded)
             {
-                await userManager.AddToRoleAsync(usuario, "Técnico");
                 await userManager.AddToRoleAsync(usuario, "Administrador");
             }
         }

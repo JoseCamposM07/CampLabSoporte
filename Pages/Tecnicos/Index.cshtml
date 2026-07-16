@@ -1,0 +1,71 @@
+@page
+@model IndexModel
+@{
+    ViewData["title"] = "Técnicos";
+}
+
+<div class="container mt-4">
+    <div class="d-flex mb-3 gap-2">
+        <h2 class="text-dark mb-1">Lista de Técnicos Registrados</h2>
+
+        <a asp-page="Register" class="btn btn-success px-4">
+            <i class="bi bi-pluslg"></i>
+            Registrar un Nuevo Técnico
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            @if(!Model.Tecnicos.Any())
+            {
+                <div class="text-center py-5">
+                    <p class="text-muted fs-5 mb-0">No hay técnicos</p>
+                    <a asp-page="Create" class="text-secondary">Registrar un Nuevo Cliente</a>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light text-uppercase fs-7 font-monospace">
+                            <tr>
+                                <th class="ps-4" style="width: 20%;">Nombre(s)</th>
+                                <th class="ps-2" style="width: 20%;">Apellido(s)</th>
+                                <th style="width: 10%;">Correo</th>
+                                <th style="width: 10%;">Teléfono</th>
+                                <th style="width: 20%;">Dirección</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach(var tecnico in Model.Tecnicos)
+                            {
+                                <tr>
+                                    <td>@tecnico.Nombre</td>
+                                    <td>@tecnico.Apellido</td>
+                                    <td>@tecnico.Email</td>
+                                    <td>@tecnico.PhoneNumber</td>
+                                    <td>@tecnico.Direccion</td>
+                                    <td>
+                                        <div class="d-flex">
+                                            <a asp-page="Edit" asp-route-id="">
+                                                <button class="btn btn-secondary">
+                                                    Editar
+                                                </button>
+                                            </a>
+                                            <form method="post">
+                                                <button class="btn btn-danger">
+                                                    Eliminar
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
