@@ -23,6 +23,11 @@ public class DetailsModel : PageModel
     {
         var ticket = await _dbContext.TicketSolicitudes
             .Include(t => t.Usuario)
+            .Include(t => t.TicketServicio)
+                .ThenInclude(ts => ts.Tecnico)
+            .Include(t => t.TicketServicio)
+                .ThenInclude(ts => ts.Detalles)
+                .ThenInclude(d => d.Servicio)
             .Include(t => t.Progresos.OrderBy(p => p.FechaActualización))
             .FirstOrDefaultAsync(t => t.Id == id);
 

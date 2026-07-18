@@ -1,0 +1,137 @@
+@page
+@model CreateModel
+@{
+    ViewData["Title"] = "Finalizar Servicio";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="card-title mb-0">Solicitud #@Model.TicketSolicitud.Id</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6 mb-2">
+                    <strong>Dispositivo:</strong>
+                    <p class="text-muted mb-0">@Model.TicketSolicitud.Dispositivo</p>
+                </div>
+                <div class="col-12 mb-2">
+                    <strong>Descripción del problema:</strong>
+                    <p class="text-muted mb-0">@Model.TicketSolicitud.Descripcion</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h5 class="card-title mb-0">Registrar Servicio Realizado</h5>
+        </div>
+        <div class="card-body">
+            <form method="post" id="form-crear-servicio">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3 small"></div>
+
+                <input type="hidden" asp-for="Input.TicketSolicitudId" />
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <label asp-for="Input.FechaTermino" class="form-label fw-semibold"></label>
+                        <input asp-for="Input.FechaTermino" class="form-control" type="date" />
+                        <span asp-validation-for="Input.FechaTermino" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <hr />
+                <h5 class="text-dark mb-3">Servicios Realizados</h5>
+
+                <div id="detalles-container">
+                    @for (int i = 0; i < Model.Input.Detalles.Count; i++)
+                    {
+                        <div class="detalle-row row g-2 mb-3 align-items-end border-bottom pb-3">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Servicio</label>
+                                <select name="Input.Detalles[@i].ServicioId" class="form-select">
+                                    <option value="">Seleccione un servicio</option>
+                                    @foreach (var servicio in Model.Servicios)
+                                    {
+                                        <option value="@servicio.Id" selected="@(Model.Input.Detalles[i].ServicioId == servicio.Id)">
+                                            @servicio.Nombre — $@servicio.CostoInicial.ToString("0.00")
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Costo real</label>
+                                <input name="Input.Detalles[@i].Costo" class="form-control" type="number" step="0.01" min="0" value="@Model.Input.Detalles[i].Costo" placeholder="0.00" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Detalle (opcional)</label>
+                                <input name="Input.Detalles[@i].Detalle" class="form-control" value="@Model.Input.Detalles[i].Detalle" placeholder="Ej. Incluye respaldo de datos" />
+                            </div>
+                            <div class="col-md-1 d-flex align-items-end">
+                                <button type="button" class="btn btn-outline-danger btn-sm quitar-detalle" title="Quitar servicio">&times;</button>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <button type="button" class="btn btn-outline-secondary mb-4" id="agregar-detalle">
+                    + Agregar otro servicio
+                </button>
+
+                <hr />
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <label asp-for="Input.Total" class="form-label fw-semibold"></label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input asp-for="Input.Total" class="form-control" type="number" step="0.01" min="0" />
+                        </div>
+                        <span asp-validation-for="Input.Total" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 border-top pt-3">
+                    <a asp-page="/TicketSolicitudes/Details" asp-route-id="@Model.TicketSolicitud.Id" class="btn btn-outline-secondary px-4">
+                        Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-success px-4">Guardar Servicio</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        let detalleIndex = @Model.Input.Detalles.Count;
+
+        document.getElementById('agregar-detalle').addEventListener('click', function() {
+            const container = document.getElementById('detalles-container');
+            const primeraFila = container.querySelector('.detalle-row');
+            const nuevaFila = primeraFila.cloneNode(true);
+
+            nuevaFila.querySelectorAll('[name]').forEach(function(input) {
+                input.name = input.name.replace(/\[\d+\]/, '[' + detalleIndex + ']');
+                if (input.tagName === 'SELECT') {
+                    input.selectedIndex = 0;
+                } else {
+                    input.value = '';
+                }
+            });
+
+            container.appendChild(nuevaFila);
+            detalleIndex++;
+        });
+
+        document.getElementById('detalles-container').addEventListener('click', function(e) {
+            if (e.target.classList.contains('quitar-detalle')) {
+                const filas = this.querySelectorAll('.detalle-row');
+                if (filas.length > 1) {
+                    e.target.closest('.detalle-row').remove();
+                }
+            }
+        });
+    </script>
+}

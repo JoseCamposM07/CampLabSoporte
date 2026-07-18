@@ -6,8 +6,10 @@ public class TicketServicio
 {
     public int Id { get; set; }
 
+    [Required(ErrorMessage = "La fecha de término es obligatoria")]
     public DateTime? FechaTermino { get; set; }
 
+    [Required(ErrorMessage = "El precio total es obligatorio")]
     public decimal Total { get; set; } = 0.00m;
 
     // Relación con TicketSolicitud

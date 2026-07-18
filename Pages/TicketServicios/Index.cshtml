@@ -1,0 +1,76 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = User.IsInRole("Técnico") ? "Servicios" : "Mis Servicios";
+}
+
+<div class="container mt-4">
+    <div class="d-flex mb-3 gap-2">
+        <h2 class="text-dark mb-1">@ViewData["Title"]</h2>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            @if (!Model.Tickets.Any())
+            {
+                <div class="text-center py-5">
+                    <p class="text-muted fs-5 mb-0">No hay servicios realizados</p>
+                    @if (User.IsInRole("Técnico"))
+                    {
+                        <a asp-page="/TicketSolicitudes/Index" class="text-secondary">Ir a Solicitudes</a>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light text-uppercase fs-7 font-monospace">
+                            <tr>
+                                <th>Servicio</th>
+                                <th>Fecha de Término</th>
+                                <th>Total</th>
+                                @if(User.IsInRole("Cliente"))
+                                {
+                                    <th>Técnico</th>
+                                }
+                                else
+                                {
+                                    <th>Cliente</th>
+                                }
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach(var servicio in Model.Tickets)
+                            {
+                                <tr>
+                                    <td>@servicio.Id</td>
+                                    <td>@servicio.FechaTermino</td>
+                                    <td>@servicio.Total</td>
+                                    @if(User.IsInRole("Cliente"))
+                                    {
+                                        <td>
+                                            <a>@servicio.Tecnico.Nombre @servicio.Tecnico.Apellido</a>
+                                        </td>
+                                    }
+                                    else
+                                    {
+                                        <td>
+                                            <a>@servicio.TicketSolicitud.Usuario.Nombre @servicio.TicketSolicitud.Usuario.Apellido</a>
+                                        </td>
+                                    }
+                                    <td>
+                                        <a asp-page="/TicketSolicitudes/Details" asp-route-id="@servicio.TicketSolicitudId" class="btn btn-outline-info btn-sm">
+                                            Detalles
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
