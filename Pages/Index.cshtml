@@ -11,29 +11,35 @@
     @if(User.IsInRole("Administrador"))
     {
         <h3 class="text-body-secondary">Dashboard</h3>
-        <div class="card shadow-sm mb-2">
-            <div class="card-body">
-                <h5 class="card-title text-center mb-2">Técnicos</h5>
-                <p>Administrar los técnicos registrados en el sistema</p>
-                <a asp-page="./Tecnicos/Index">
-                    <button class="btn btn-primary">Administrar Técnicos</button>
-                </a>
-                <a asp-page="./Tecnicos/Register">
-                    <button class="btn btn-success">Registrar Nuevo Técnico</button>
-                </a>
+        <div class="row row-cols-1 row-cols-md-2 g-3 mb-4">
+            <div class="col">
+                <div class="card shadow-sm mb-2">
+                    <div class="card-body">
+                        <h5 class="card-title text-center mb-2">Técnicos</h5>
+                        <p>Administrar los técnicos registrados en el sistema</p>
+                        <a asp-page="./Tecnicos/Index" class="btn btn-primary">
+                            Administrar Técnicos
+                        </a>
+                        <a asp-page="./Tecnicos/Register" class="btn btn-success">
+                            Registrar Nuevo Técnico
+                        </a>
+                    </div>
+                </div>
             </div>
-        </div>
 
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title text-center mb-2">Servicios</h5>
-                <p>Administrar los servicios que se ofrecen</p>
-                <a asp-page="./Servicios/Index">
-                    <button class="btn btn-primary">Administrar Servicios</button>
-                </a>
-                <a asp-page="./Servicios/Create">
-                    <button class="btn btn-success">Agregar Nuevo Servicio</button>
-                </a>
+            <div class="col">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title text-center mb-2">Servicios</h5>
+                        <p>Administrar los servicios que se ofrecen</p>
+                        <a asp-page="./Servicios/Index" class="btn btn-primary">
+                            Administrar Servicios
+                        </a>
+                        <a asp-page="./Servicios/Create" class="btn btn-success">
+                            Agregar Nuevo Servicio
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
     }
@@ -41,9 +47,12 @@
     {
         <h3 class="text-body-secondary">Nuestros servicios</h3>
         <div class="d-flex justify-content-end pb-3">
-            <a asp-page="./TicketSolicitudes/Create">
-                <button class="btn btn-outline-success">Realizar Solicitud</button>
-            </a>
+            @if(!User.IsInRole("Técnico"))
+            {
+                <a asp-page="./TicketSolicitudes/Create" class="btn btn-outline-success">
+                    Realizar Solicitud
+                </a>
+            }
         </div>
         <div class="card shadow-sm">
             <table class="table table-hover">
@@ -60,7 +69,7 @@
                         <tr>
                             <td>@servicio.Nombre</td>
                             <td>@servicio.Descripcion</td>
-                            <td>$@servicio.CostoInicial</td>
+                            <td>@servicio.CostoInicial.ToString("C")</td>
                         </tr>
                     }
                 </tbody>
@@ -68,17 +77,20 @@
         </div>
         <hr class="mb-4">
 
-        <h3 class="text-body-secondary">¿Quiénes somos?</h3>
-        <div class="card shadow-sm">
-            <table class="table table-hover">
-                @foreach(var tecnico in Model.Tecnicos)
-                {
-                    <tr class="h-50">
-                        <td>@tecnico.Nombre @tecnico.Apellido</td>
-                        <td>@tecnico.Email</td>
-                    </tr>
-                }
-            </table>
-        </div>
+        @if(Model.Tecnicos.Any())
+        {
+            <h3 class="text-body-secondary">¿Quiénes somos?</h3>
+            <div class="card shadow-sm">
+                <table class="table table-hover">
+                    @foreach(var tecnico in Model.Tecnicos)
+                    {
+                        <tr class="h-50">
+                            <td>@tecnico.Nombre @tecnico.Apellido</td>
+                            <td>@tecnico.Email</td>
+                        </tr>
+                    }
+                </table>
+            </div>
+        }
     }
 </div>
