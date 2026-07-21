@@ -28,7 +28,9 @@
                         @if(SignInManager.IsSignedIn(User))
                         {
                             <li class="nav-item">
-                                <p>@UserManager.GetUserAsync(User).Result?.Nombre @UserManager.GetUserAsync(User).Result?.Apellido</p>
+                                <p class="nav-link text-dark">
+                                    Hola, @UserManager.GetUserAsync(User).Result?.Nombre @UserManager.GetUserAsync(User).Result?.Apellido
+                                </p>
                             </li>
                             @if (User.IsInRole("Cliente") || User.IsInRole("Técnico"))
                             {

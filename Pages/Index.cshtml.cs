@@ -1,34 +1,37 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using CampLabSoporte.Data;
 using CampLabSoporte.Models;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authentication;
 
 namespace CampLabSoporte.Pages;
 
 public class IndexModel : PageModel
 {
+    private readonly ApplicationDbContext _dbContext;
     private readonly UserManager<Usuario> _userManager;
-    private readonly SignInManager<Usuario> _signInManager;
 
-    public Usuario? UsuarioActual { get; set; }
+    public IList<Servicio> Servicios { get; set; } = default!;
+    public IList<Usuario> Tecnicos { get; set; } = default!;
 
-    public IndexModel(UserManager<Usuario> userManager, SignInManager<Usuario> signInManager)
+    public IndexModel(ApplicationDbContext dbContext, UserManager<Usuario> userManager)
     {
+        _dbContext = dbContext;
         _userManager = userManager;
-        _signInManager = signInManager;    
     }
 
     public async Task OnGetAsync()
     {
-        if(_signInManager.IsSignedIn(User))
-        {
-            UsuarioActual = await _userManager.GetUserAsync(User);
-        }
+        Servicios = await _dbContext.Servicios.OrderBy(s => s.Nombre).ToListAsync();
+
+        Tecnicos = await _userManager.GetUsersInRoleAsync("Técnico");
     }
 
     public async Task<IActionResult> OnPostLogoutAsync()
     {
-        await _signInManager.SignOutAsync();
-        return RedirectToPage("/Index");
+        await HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
+        return RedirectToPage();
     }
 }
